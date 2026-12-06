@@ -6,7 +6,7 @@ export function signalNote(s) {
   const verb = s.verdict === 'accumulation' ? 'net-bought' : s.verdict === 'distribution' ? 'net-sold' : s.netUsd >= 0 ? 'net-bought' : 'net-sold';
   const headline = s.verdict === 'quiet'
     ? `${s.symbol}: no whale trades above ${usd(s.whaleMin)} in the last 24h`
-    : `${s.symbol}: whales ${verb} {whale_net} in 24h`;
+    : `${s.symbol}: whales ${verb} ${s.figs.whale_net_abs ? '{whale_net_abs}' : '{whale_net}'} in 24h`;
   const parts = [];
   if (s.verdict !== 'quiet') {
     parts.push(`{net_buyers} wallets net-bought and {net_sellers} net-sold across {whale_trades} trades of ${usd(s.whaleMin)}+ (buys {whale_buy}, sells {whale_sell}).`);

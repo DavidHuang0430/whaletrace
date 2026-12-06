@@ -133,6 +133,7 @@ export async function analyzeToken(ctx, mint, poolHint) {
   F('whale_buy', { value: buyUsd, display: usd(buyUsd), label: `Whale buys (trades >= ${usd(WHALE_MIN)}, 24h)`, snap: tradesSnap, path: "sum(trades[side='buy'].volume_in_usd)", url: tUrl });
   F('whale_sell', { value: sellUsd, display: usd(sellUsd), label: `Whale sells (trades >= ${usd(WHALE_MIN)}, 24h)`, snap: tradesSnap, path: "sum(trades[side='sell'].volume_in_usd)", url: tUrl });
   F('whale_net', { value: net, display: usd(net), label: 'Whale net flow 24h', snap: tradesSnap, path: 'whale_buy - whale_sell', url: tUrl });
+  F('whale_net_abs', { value: Math.abs(net), display: usd(Math.abs(net)), label: `Whale net ${net >= 0 ? 'buying' : 'selling'} 24h`, snap: tradesSnap, path: '|whale_buy - whale_sell|', url: tUrl });
   F('whale_trades', { value: trades.length, display: num(trades.length), label: 'Whale trades 24h', snap: tradesSnap, path: 'count(trades)', url: tUrl });
   F('net_buyers', { value: buyers.length, display: num(buyers.length), label: 'Wallets net buying', snap: tradesSnap, path: 'count(wallets where buys > sells)', url: tUrl });
   F('net_sellers', { value: sellers.length, display: num(sellers.length), label: 'Wallets net selling', snap: tradesSnap, path: 'count(wallets where sells > buys)', url: tUrl });
