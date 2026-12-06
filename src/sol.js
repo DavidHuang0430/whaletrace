@@ -21,7 +21,7 @@ export class SolanaRpc {
         this.calls++;
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'content-type': 'application/json', 'user-agent': 'whaletrace/0.1' },
+          headers: { 'content-type': 'application/json', 'user-agent': 'whaletrace/0.1', accept: '*/*' },
           body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
         });
         const host = new URL(url).host;

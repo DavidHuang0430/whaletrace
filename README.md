@@ -110,6 +110,10 @@ Stack: Cloudflare Workers + D1 + Workers AI (all free tier), vanilla JS UI, zero
 
 ![ask](docs/screens/ask.png)
 
+**Wallet lens:** holdings, CoinGecko prices, live mint/freeze flags and whale direction per token
+
+![wallet](docs/screens/wallet.png)
+
 ## What was built during the hackathon
 WhaleTrace is a **new project**, written from scratch starting 6 Dec 2026 for this hackathon. The same team runs an earlier, unrelated site, WhaleRank (a pay-to-rank leaderboard on TRON and Base); no WhaleRank code is used here. Everything in this repo (agent, evidence ledger, Solana verification, wallet lens, Blink, UI) was built during the hackathon. See the git history.
 

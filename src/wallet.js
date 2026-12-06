@@ -32,9 +32,11 @@ export async function walletLens(env, cg, rpc, addr, runId, client) {
   }
   if (!viaCg) try {
     // Sequential: public RPCs throttle parallel heavy calls.
-    const a = await rpc.getTokenAccounts(addr, TOKEN_PROGRAM);
-    const b = await rpc.getTokenAccounts(addr, TOKEN_2022);
-    const bal = await rpc.getBalance(addr);
+    // Free endpoints throttle heavy calls with a 403: wait and retry a few times.
+    const retry = async (fn) => { let err; for (let i = 0; i < 4; i++) { try { return await fn(); } catch (e) { err = e; await new Promise((r) => setTimeout(r, 2500 * (i + 1))); } } throw err; };
+    const a = await retry(() => rpc.getTokenAccounts(addr, TOKEN_PROGRAM));
+    const b = await retry(() => rpc.getTokenAccounts(addr, TOKEN_2022));
+    const bal = await retry(() => rpc.getBalance(addr));
     for (const r of [a, b]) for (const acc of r.result.value) {
       const i = acc.account.data.parsed.info;
       const amt = Number(i.tokenAmount.uiAmountString || 0);

@@ -25,6 +25,6 @@ WHALE_MIN_USD = "5000"
 TOKENS_PER_RUN = "3"
 VERIFY_TOP = "3"
 ALERT_SCORE = "60"
-COINGECKO_PLAN = "pro"
+COINGECKO_PLAN = "demo"
 SITE_URL = "https://whaletrace.whalerank.workers.dev"
 SKIP_KEYLESS_CRON = "1"   # hosted cron waits for a CoinGecko key; keyless works from your own machine
