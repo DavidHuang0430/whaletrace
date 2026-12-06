@@ -1,0 +1,17 @@
+{
+  "name": "whaletrace",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.mjs",
+    "migrate:local": "wrangler d1 migrations apply whaletrace --local",
+    "migrate:remote": "wrangler d1 migrations apply whaletrace --remote"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.1",
+    "@solana/web3.js": "^1.98.0"
+  }
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhaleTrace · Solana whale research agent</title>
+<meta name="description" content="An autonomous agent that tracks whale trades in long-tail Solana tokens, verifies them on-chain, and writes briefs where every number links to its source. Powered by CoinGecko API.">
+<meta property="og:title" content="WhaleTrace · Solana whale research agent">
+<meta property="og:description" content="Why did whales buy it? Grounded, source-linked whale briefs for long-tail Solana tokens.">
+<meta property="og:image" content="/icon.png">
+<link rel="icon" href="/icon.png">
+<link rel="alternate" type="application/rss+xml" title="WhaleTrace alerts" href="/feed.xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/icon.png" alt="" width="34" height="34"><span>WhaleTrace</span></a>
+  <nav>
+    <a href="#brief" data-tab="brief" class="active">Brief</a>
+    <a href="#ask" data-tab="ask">Ask the agent</a>
+    <a href="#wallet" data-tab="wallet">My wallet</a>
+    <a href="#log" data-tab="log">Agent log</a>
+    <a href="#alerts" data-tab="alerts">Alerts</a>
+  </nav>
+  <div id="status" class="status">…</div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>What are Solana whales doing in the long tail, and why?</h1>
+    <p>WhaleTrace is an autonomous agent. Every 10 minutes it picks trending long-tail Solana tokens from CoinGecko, pulls every trade above the whale threshold, <b>confirms the biggest ones directly on Solana</b>, checks mint/freeze authority on-chain, and rewrites its brief. <b>Every number is a link</b> to the exact API response it came from.</p>
+    <form id="askForm" class="ask">
+      <input id="askInput" placeholder="Why did whales buy… (ticker or Solana token address)" autocomplete="off">
+      <button>Ask</button>
+    </form>
+  </section>
+
+  <section id="tab-brief" class="tab">
+    <div class="sectionhead"><h2>Live whale brief <span class="muted" id="briefAge"></span></h2><div class="attrib">On-chain data <a href="https://www.geckoterminal.com?utm_source=whaletrace&utm_medium=referral" target="_blank" rel="noopener">powered by GeckoTerminal</a> · <a href="https://www.coingecko.com/en/api?utm_source=whaletrace&utm_medium=referral" target="_blank" rel="noopener">Powered by CoinGecko API</a></div></div>
+    <div id="overview" class="overview"></div>
+    <div id="ai" class="ai"></div>
+    <div id="cards" class="cards"></div>
+    <p class="muted small" id="briefHash"></p>
+  </section>
+
+  <section id="tab-ask" class="tab hidden">
+    <div id="askOut"><p class="muted">Type a ticker (e.g. <a href="#" class="ex">BONK</a>, <a href="#" class="ex">WIF</a>, <a href="#" class="ex">POPCAT</a>) or paste a Solana token mint above. The agent runs a full analysis live, which takes about 20–40 seconds on the free CoinGecko tier.</p></div>
+  </section>
+
+  <section id="tab-wallet" class="tab hidden">
+    <div class="sectionhead"><h2>Wallet lens</h2></div>
+    <p class="muted">Connect a Solana wallet (read-only: we only read your public address) or paste any address. Balances come from Solana RPC, prices from CoinGecko, mint/freeze authority from the chain, and whale flow from the agent's latest signals.</p>
+    <div class="row">
+      <button id="connect" class="btn">Connect wallet</button>
+      <form id="walletForm" class="ask small"><input id="walletInput" placeholder="…or paste a Solana address"><button>Analyze</button></form>
+    </div>
+    <div id="walletOut"></div>
+  </section>
+
+  <section id="tab-log" class="tab hidden">
+    <div class="sectionhead"><h2>Agent log</h2><span class="muted">Each run: plan → API calls → observations → brief. Nothing is hidden.</span></div>
+    <div id="runs"></div>
+  </section>
+
+  <section id="tab-alerts" class="tab hidden">
+    <div class="sectionhead"><h2>Alerts</h2><a href="/feed.xml" target="_blank">RSS feed</a></div>
+    <p class="muted">The agent raises an alert on its own when a token shows one-sided whale flow (accumulation or distribution) with a score of 60 or more.</p>
+    <div id="alerts"></div>
+  </section>
+</main>
+
+<aside id="drawer" class="drawer hidden">
+  <button class="close" id="drawerClose">×</button>
+  <div id="drawerBody"></div>
+</aside>
+
+<footer>
+  <p>WhaleTrace is research, not financial advice. Data provided by <a href="https://www.coingecko.com/en/api?utm_source=whaletrace&utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a> (on-chain data powered by <a href="https://www.geckoterminal.com?utm_source=whaletrace&utm_medium=referral" target="_blank" rel="noopener">GeckoTerminal</a>) and Solana mainnet RPC. Built for the CoinGecko × Superteam Long Tail hackathon.</p>
+</footer>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

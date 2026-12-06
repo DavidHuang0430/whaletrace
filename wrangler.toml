@@ -1,0 +1,30 @@
+name = "whaletrace"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/actions.json", "/feed.xml"]
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "whaletrace"
+database_id = "f9204633-2e27-4232-bf39-9a5a96d23843"
+
+[vars]
+WHALE_MIN_USD = "5000"
+TOKENS_PER_RUN = "3"
+VERIFY_TOP = "3"
+ALERT_SCORE = "60"
+COINGECKO_PLAN = "pro"
+SITE_URL = "https://whaletrace.whalerank.workers.dev"
+SKIP_KEYLESS_CRON = "1"   # hosted cron waits for a CoinGecko key; keyless works from your own machine
