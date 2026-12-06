@@ -21,7 +21,7 @@ Every 10 minutes it chooses trending long-tail tokens from CoinGecko. It pulls e
 | **Agent log** | Every run's plan, steps, and each API call (endpoint, status, ms) are public in the UI and at `/api/runs` |
 
 ## How the CoinGecko API is used
-CoinGecko data drives every decision; nothing is hard-coded. Supported tiers: **keyless** (CoinGecko's public onchain API at `api.geckoterminal.com/api/v2`, works from your own machine), **Demo**, and **Pro/Analyst** (`pro-api.coingecko.com/api/v3/onchain/...`, unlocks the extra endpoints marked ★).
+CoinGecko data drives every decision; nothing is hard-coded. The key is optional and set by env (`COINGECKO_API_KEY` + `COINGECKO_PLAN=demo|pro`). Supported tiers: **keyless** (CoinGecko's public onchain API at `api.geckoterminal.com/api/v2`, works from your own machine), **Demo**, and **Pro/Analyst** (`pro-api.coingecko.com/api/v3/onchain/...`, unlocks the extra endpoints marked ★).
 
 | Endpoint | Used for |
 |---|---|
@@ -55,7 +55,7 @@ The client (`src/cg.js`) logs every call into the run's audit trail and stores t
 ## Run it yourself (no API key needed)
 Requirements: Node 20+, and a free Cloudflare account only if you want to deploy.
 ```bash
-git clone <this repo> && cd whaletrace
+git clone https://github.com/DavidHuang0430/whaletrace && cd whaletrace
 npm install
 cp .env.example .dev.vars            # all optional; leave empty for keyless mode
 echo "ADMIN_SECRET=dev" >> .dev.vars
@@ -102,11 +102,13 @@ UI (static, same Worker) ─► brief · ask · wallet lens (wallet connect) · 
 Stack: Cloudflare Workers + D1 + Workers AI (all free tier), vanilla JS UI, zero runtime dependencies.
 
 ## Screenshots
-| Live brief | Evidence drawer |
+| Live brief (AI summary + signal cards) | Evidence drawer (click any number) |
 |---|---|
 | ![brief](docs/screens/brief.png) | ![evidence](docs/screens/evidence.png) |
-| **Ask the agent** | **Wallet lens** |
-| ![ask](docs/screens/ask.png) | ![wallet](docs/screens/wallet.png) |
+
+**Ask the agent:** whale wallets with live SOL balances, plus on-chain verification of the largest trades
+
+![ask](docs/screens/ask.png)
 
 ## What was built during the hackathon
 WhaleTrace is a **new project**, written from scratch starting 6 Dec 2026 for this hackathon. The same team runs an earlier, unrelated site, WhaleRank (a pay-to-rank leaderboard on TRON and Base); no WhaleRank code is used here. Everything in this repo (agent, evidence ledger, Solana verification, wallet lens, Blink, UI) was built during the hackathon. See the git history.

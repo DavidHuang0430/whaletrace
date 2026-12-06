@@ -109,6 +109,8 @@ export async function composeBrief(env, runId, calls, steps) {
 
 // One autonomous cycle: discover -> analyze N tokens -> verify on Solana -> brief -> alerts.
 export async function runCycle(env, kind = 'cron') {
+  // Runs interrupted mid-flight (deploys, restarts) are marked so the log never shows them as running forever.
+  await env.DB.prepare("UPDATE runs SET status='aborted', finished_at=? WHERE status='running' AND started_at < datetime('now','-20 minutes')").bind(nowIso()).run();
   const runId = await startRun(env, kind);
   const calls = [], steps = [];
   const cg = new CoinGecko(env, calls), rpc = new SolanaRpc(env, calls);

@@ -39,10 +39,14 @@ async function resolveQuery(env, q) {
   const pools = (r.json.data || []).filter((p) => p.id.startsWith('solana_'));
   if (!pools.length) throw new Error(`No Solana pool found for "${q}"`);
   // Prefer pools whose base token symbol matches the query exactly.
-  const sym = (p) => (p.attributes.name || '').split(' / ')[0].trim().toUpperCase();
+  const sym = (p) => (p.attributes.name || '').split(' / ')[0].trim().toUpperCase().replace(/^\$/, '');
   const exact = pools.filter((p) => sym(p) === q.toUpperCase().replace(/^\$/, ''));
   // Rank by 24h volume: fake look-alike pools can report huge reserves but rarely real volume.
-  const best = (exact.length ? exact : pools).sort((a, b) => Number(b.attributes.volume_usd?.h24 || 0) - Number(a.attributes.volume_usd?.h24 || 0))[0];
+  // Copycat pools are usually hours old: prefer pools older than 7 days, then the most 24h volume.
+  const aged = (p) => p.attributes.pool_created_at && Date.now() - Date.parse(p.attributes.pool_created_at) > 7 * 86400e3;
+  const cands = exact.length ? exact : pools;
+  const pool = cands.filter(aged).length ? cands.filter(aged) : cands;
+  const best = pool.sort((a, b) => Number(b.attributes.volume_usd?.h24 || 0) - Number(a.attributes.volume_usd?.h24 || 0))[0];
   return { mint: best.relationships.base_token.data.id.replace('solana_', '') };
 }
 
@@ -147,9 +151,14 @@ export default {
         const client = req.method === 'POST' ? await req.json().catch(() => null) : null;
         const calls = [];
         const runId = await startRun(env, 'wallet');
-        const res = await walletLens(env, new CoinGecko(env, calls), new SolanaRpc(env, calls), addr, runId, client);
-        await finishRun(env, runId, { tier: cgTier(env), status: 'ok', steps: res.steps, calls, summary: `wallet ${addr.slice(0, 4)}…` });
-        return J(res);
+        try {
+          const res = await walletLens(env, new CoinGecko(env, calls), new SolanaRpc(env, calls), addr, runId, client);
+          await finishRun(env, runId, { tier: cgTier(env), status: 'ok', steps: res.steps, calls, summary: `wallet ${addr.slice(0, 4)}…` });
+          return J(res);
+        } catch (e) {
+          await finishRun(env, runId, { tier: cgTier(env), status: 'error', steps: [e.message], calls, summary: e.message });
+          throw e;
+        }
       }
       if (p === '/api/run' && req.method === 'POST') {
         if (!env.ADMIN_SECRET || req.headers.get('authorization') !== `Bearer ${env.ADMIN_SECRET}`) return J({ error: 'unauthorized' }, 401);

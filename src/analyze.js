@@ -201,8 +201,9 @@ export async function analyzeToken(ctx, mint, poolHint) {
   const why = [], risks = [];
   const f = ledger.figs;
   const h1 = N(pa.volume_usd.h1), h24 = N(pa.volume_usd.h24);
-  if (N(pc.h24) >= 20) why.push({ k: 'momentum', text: net >= 0 ? `price is up {chg_h24} over 24h (momentum buying)` : `price is up {chg_h24} over 24h (profit-taking)`, figs: ['chg_h24'] });
-  if (N(pc.h24) <= -20) why.push({ k: 'dip', text: net >= 0 ? `price is down {chg_h24} over 24h (dip-buying)` : `price is down {chg_h24} over 24h (exiting into weakness)`, figs: ['chg_h24'] });
+  const tag = (buy, sell) => (trades.length === 0 ? '' : net >= 0 ? ` (${buy})` : ` (${sell})`);
+  if (N(pc.h24) >= 20) why.push({ k: 'momentum', text: `price is up {chg_h24} over 24h${tag('momentum buying', 'profit-taking')}`, figs: ['chg_h24'] });
+  if (N(pc.h24) <= -20) why.push({ k: 'dip', text: `price is down {chg_h24} over 24h${tag('dip-buying', 'exiting into weakness')}`, figs: ['chg_h24'] });
   if (h24 && h1 >= 2 * (h24 / 24)) {
     F('vol_ratio', { value: h1 / (h24 / 24), display: `${(h1 / (h24 / 24)).toFixed(1)}x`, label: '1h volume vs 24h hourly average', snap: poolSnap, path: 'volume_usd.h1 / (volume_usd.h24/24)', url: poolUrl });
     why.push({ k: 'volume', text: `1h volume {vol_h1} is {vol_ratio} the 24h hourly average`, figs: ['vol_h1', 'vol_ratio'] });
@@ -246,9 +247,10 @@ export async function analyzeToken(ctx, mint, poolHint) {
   const breadthPts = Math.min(20, 5 * side);
   const verifyPts = verified.length ? (10 * vOk) / verified.length : 0;
   const safetyPts = Math.max(0, 30 - risks.reduce((s, r) => s + (r.sev === 'high' ? 15 : 5), 0));
-  const verdict = trades.length === 0 ? 'quiet' : net > 0 && buyers.length >= 2 ? 'accumulation' : net < 0 && sellers.length >= 2 ? 'distribution' : 'mixed';
   // Direction consistency: one-sided whale flow scores higher than two-way churn.
   const consistency = buyUsd + sellUsd ? Math.abs(net) / (buyUsd + sellUsd) : 0;
+  // A direction needs 2+ wallets on that side AND net flow of at least 20% of gross whale volume.
+  const verdict = trades.length === 0 ? 'quiet' : consistency < 0.2 ? 'mixed' : net > 0 && buyers.length >= 2 ? 'accumulation' : net < 0 && sellers.length >= 2 ? 'distribution' : 'mixed';
   let score = Math.round(flowPts * consistency + breadthPts + verifyPts + safetyPts);
   if (verdict === 'mixed') score = Math.min(score, 45);
   if (verdict === 'quiet') score = Math.min(score, 20);

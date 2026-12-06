@@ -31,7 +31,10 @@ export async function walletLens(env, cg, rpc, addr, runId, client) {
     } catch (e) { steps.push(`CoinGecko wallet balances failed: ${e.message}`); }
   }
   if (!viaCg) try {
-    const [a, b, bal] = await Promise.all([rpc.getTokenAccounts(addr, TOKEN_PROGRAM), rpc.getTokenAccounts(addr, TOKEN_2022), rpc.getBalance(addr)]);
+    // Sequential: public RPCs throttle parallel heavy calls.
+    const a = await rpc.getTokenAccounts(addr, TOKEN_PROGRAM);
+    const b = await rpc.getTokenAccounts(addr, TOKEN_2022);
+    const bal = await rpc.getBalance(addr);
     for (const r of [a, b]) for (const acc of r.result.value) {
       const i = acc.account.data.parsed.info;
       const amt = Number(i.tokenAmount.uiAmountString || 0);
